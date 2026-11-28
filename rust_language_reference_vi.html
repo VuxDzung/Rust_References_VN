@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tài liệu tổng hợp cú pháp, kiểu dữ liệu, control flow, cấu trúc dữ liệu và các tính năng cốt lõi của ngôn ngữ Rust.">
+<title>Rust — Tài liệu tổng hợp ngôn ngữ</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f7fb; --surface: #fff; --surface-2: #f0f3f8;
+  --text: #182230; --muted: #5c6878; --border: #dce2ea;
+  --accent: #b7410e; --accent-soft: #fff0e9;
+  --code: #111827; --code-text: #e5e7eb;
+  --shadow: 0 8px 28px rgba(15,23,42,.06);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.72 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+  background: linear-gradient(135deg,#242b36,#3d4654 60%,#7e3216);
+  color: white; padding: 58px 24px 48px;
+}
+.hero, main { max-width: 1180px; margin: auto; }
+.eyebrow { color: #ffc7a9; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+h1 { font-size: clamp(2.2rem,5vw,3.8rem); line-height: 1.1; margin: 12px 0; }
+header p { max-width: 780px; color: #e4e7eb; font-size: 1.08rem; margin-bottom: 0; }
+.hero-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.hero-meta span { border:1px solid #ffffff45; border-radius:999px; padding:5px 12px; font-size:.82rem; color:#f3f4f6; }
+main { display:grid; grid-template-columns:260px minmax(0,1fr); gap:28px; padding:28px 22px 70px; align-items:start; }
+nav {
+  position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow:auto;
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding:18px; box-shadow:var(--shadow);
+}
+nav strong { display:block; margin-bottom:10px; font-size:.92rem; }
+nav a { display:block; padding:5px 8px; color:var(--muted); font-size:.86rem; border-radius:6px; }
+nav a:hover { color:var(--accent); background:var(--accent-soft); text-decoration:none; }
+article { min-width:0; }
+section {
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding: clamp(20px,3vw,34px); margin-bottom:22px; box-shadow:var(--shadow);
+}
+h2 { font-size:1.65rem; line-height:1.3; margin:0 0 18px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+h3 { font-size:1.17rem; margin:28px 0 10px; }
+h4 { font-size:1rem; margin:20px 0 8px; }
+p { margin:10px 0; }
+.lead { color:var(--muted); font-size:1.04rem; }
+.callout { background:var(--accent-soft); border-left:4px solid var(--accent); padding:13px 16px; border-radius:7px; margin:16px 0; }
+table { border-collapse:collapse; width:100%; margin:14px 0 20px; font-size:.93rem; display:block; overflow-x:auto; }
+th,td { border:1px solid var(--border); padding:9px 11px; text-align:left; vertical-align:top; min-width:110px; }
+th { background:var(--surface-2); font-weight:700; }
+pre { background:var(--code); color:var(--code-text); padding:17px 19px; border-radius:10px; overflow:auto; font: .88rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; margin:12px 0 18px; }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+:not(pre)>code { background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-size:.9em; }
+ul,ol { padding-left:24px; }
+li { margin:5px 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:14px 0; }
+.tile { border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--surface); }
+.tile b { display:block; margin-bottom:4px; }
+.muted { color:var(--muted); }
+.badge { display:inline-block; border-radius:999px; padding:2px 9px; font-size:.75rem; font-weight:700; background:var(--accent-soft); color:var(--accent); }
+footer { max-width:1180px; margin:auto; padding:0 22px 40px; color:var(--muted); font-size:.88rem; }
+.toplink { float:right; font-size:.82rem; font-weight:500; }
+@media (max-width:850px) {
+  main { grid-template-columns:1fr; }
+  nav { position:relative; top:auto; max-height:none; }
+  nav .nav-list { columns:2; }
+}
+@media (max-width:520px) {
+  header { padding:42px 20px; }
+  main { padding:16px 12px 40px; }
+  section { padding:19px 16px; }
+  nav .nav-list { columns:1; }
+}
+@media print {
+  body { background:white; font-size:11pt; }
+  header { background:#333 !important; print-color-adjust:exact; }
+  main { display:block; padding:0; }
+  nav { display:none; }
+  section { box-shadow:none; break-inside:avoid; border:0; padding:18px 0; }
+  a { color:#333; text-decoration:underline; }
+  pre { white-space:pre-wrap; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="eyebrow">Language reference · Rust stable</div>
+    <h1>Rust Programming Language</h1>
+    <p>Tổng hợp cấu trúc chương trình, cú pháp, kiểu dữ liệu, operators, conditional statements, data structures, ownership, traits, error handling, iterators và concurrency.</p>
+    <div class="hero-meta"><span>Static HTML + CSS</span><span>Responsive</span><span>Code examples</span><span>Official documentation links</span></div>
+  </div>
+</header>
+<main>
+<nav aria-label="Mục lục">
+  <strong>Nội dung</strong>
+  <div class="nav-list">
+    <a href="#structure">1. Cấu trúc chương trình</a>
+    <a href="#variables">2. Variables & Mutability</a>
+    <a href="#types">3. Data Types</a>
+    <a href="#operators">4. Operators & Expressions</a>
+    <a href="#control">5. Control Flow</a>
+    <a href="#functions">6. Functions & Modules</a>
+    <a href="#data-structures">7. Data Structures</a>
+    <a href="#ownership">8. Ownership & Borrowing</a>
+    <a href="#generics">9. Generics & Traits</a>
+    <a href="#errors">10. Error Handling</a>
+    <a href="#iterators">11. Iterators & Macros</a>
+    <a href="#advanced">12. Async & Concurrency</a>
+    <a href="#keywords">13. Keywords & Syntax</a>
+    <a href="#comparison">14. So sánh với C#</a>
+    <a href="#references">15. Tài liệu chính thức</a>
+    <a href="#roadmap">16. Lộ trình học</a>
+  </div>
+</nav>
+<article>
+
+<section id="structure">
+<h2>1. Cấu trúc chương trình Rust</h2>
+<p class="lead">Rust sử dụng Cargo làm package manager và build system. Một project có thể chứa binary crate, library crate, integration tests và examples.</p>
+<pre><code>my_project/
+├── Cargo.toml
+├── Cargo.lock
+├── src/
+│   ├── main.rs
+│   ├── lib.rs
+│   └── modules/
+│       ├── network.rs
+│       └── protocol.rs
+├── tests/
+├── examples/
+├── benches/
+└── target/</code></pre>
+<table><thead><tr><th>Thành phần</th><th>Chức năng</th></tr></thead><tbody>
+<tr><td><code>Cargo.toml</code></td><td>Khai báo package, dependencies, features.</td></tr>
+<tr><td><code>Cargo.lock</code></td><td>Khóa phiên bản dependencies đã resolve.</td></tr>
+<tr><td><code>src/main.rs</code></td><td>Entry point của executable crate.</td></tr>
+<tr><td><code>src/lib.rs</code></td><td>Root của library crate.</td></tr>
+<tr><td><code>tests/</code></td><td>Integration tests.</td></tr><tr><td><code>examples/</code></td><td>Chương trình ví dụ.</td></tr>
+<tr><td><code>benches/</code></td><td>Benchmark.</td></tr><tr><td><code>target/</code></td><td>Build artifacts.</td></tr>
+</tbody></table>
+<h3>1.1. Cấu trúc file Rust</h3>
+<pre><code>use std::collections::HashMap;
+
+const MAX_CONNECTIONS: usize = 100;
+static APP_NAME: &amp;str = "MyApplication";
+
+struct Player {
+    id: u32,
+    name: String,
+}
+
+impl Player {
+    fn new(id: u32, name: String) -&gt; Self {
+        Self { id, name }
+    }
+
+    fn display(&amp;self) {
+        println!("Player: {}", self.name);
+    }
+}
+
+fn main() {
+    let player = Player::new(1, String::from("Dung"));
+    player.display();
+}</code></pre>
+<h3>1.2. Các quy tắc cú pháp</h3>
+<table><tr><th>Cú pháp</th><th>Ý nghĩa</th></tr>
+<tr><td><code>;</code></td><td>Kết thúc statement.</td></tr><tr><td><code>{}</code></td><td>Block / scope.</td></tr>
+<tr><td><code>()</code></td><td>Function arguments, tuple, grouping.</td></tr><tr><td><code>[]</code></td><td>Array, indexing, slice.</td></tr>
+<tr><td><code>&lt;&gt;</code></td><td>Generic parameters và type arguments.</td></tr><tr><td><code>::</code></td><td>Path separator.</td></tr>
+<tr><td><code>.</code></td><td>Field access, method call.</td></tr><tr><td><code>-&gt;</code></td><td>Return type.</td></tr>
+<tr><td><code>=&gt;</code></td><td>Match arm.</td></tr><tr><td><code>&amp;</code></td><td>Reference / borrow.</td></tr>
+<tr><td><code>*</code></td><td>Deref hoặc phép nhân.</td></tr><tr><td><code>!</code></td><td>Macro invocation hoặc logical NOT.</td></tr>
+<tr><td><code>?</code></td><td>Error propagation.</td></tr><tr><td><code>'a</code></td><td>Lifetime annotation.</td></tr>
+<tr><td><code>//</code>, <code>/* */</code></td><td>Comment một dòng và nhiều dòng.</td></tr><tr><td><code>///</code>, <code>//!</code></td><td>Documentation comments.</td></tr></table>
+<h3>1.3. Naming conventions</h3>
+<table><tr><th>Thành phần</th><th>Convention</th><th>Ví dụ</th></tr>
+<tr><td>Variables, functions, modules</td><td><code>snake_case</code></td><td><code>player_count</code></td></tr>
+<tr><td>Structs, enums, traits</td><td><code>PascalCase</code></td><td><code>PlayerController</code></td></tr>
+<tr><td>Enum variants</td><td><code>PascalCase</code></td><td><code>Connected</code></td></tr>
+<tr><td>Constants, statics</td><td><code>SCREAMING_SNAKE_CASE</code></td><td><code>MAX_PLAYERS</code></td></tr></table>
+</section>
+
+<section id="variables">
+<h2>2. Variables, Constants và Mutability</h2>
+<p>Biến trong Rust mặc định là immutable. Muốn thay đổi giá trị qua binding phải khai báo <code>mut</code>.</p>
+<h3>2.1. let và type inference</h3>
+<pre><code>let x = 10;
+let y: i32 = 100;
+let player_id: u32 = 42;
+let player_name: String = String::from("Dung");</code></pre>
+<h3>2.2. Mutable variables</h3>
+<pre><code>let mut health = 100;
+health = 80;
+health -= 10;</code></pre>
+<p><code>mut</code> cho phép thay đổi binding; nó không tự động làm mọi dữ liệu được tham chiếu trở nên mutable.</p>
+<h3>2.3. Shadowing</h3>
+<pre><code>let value = "100";
+let value: i32 = value.parse().unwrap();</code></pre>
+<p>Shadowing tạo binding mới cùng tên và có thể đổi kiểu. Khác với <code>mut</code>, vốn thay đổi giá trị của binding hiện tại và giữ nguyên kiểu.</p>
+<h3>2.4. Constants và statics</h3>
+<pre><code>const MAX_PLAYERS: usize = 4;
+const TICK_RATE: u32 = 60;
+
+static APPLICATION_NAME: &amp;str = "Rust Networking";</code></pre>
+<ul>
+<li><code>const</code>: phải có type annotation và giá trị khởi tạo là constant expression; không phải một biến có địa chỉ cố định như static.</li>
+<li><code>static</code>: có địa chỉ bộ nhớ cố định trong suốt vòng đời chương trình.</li>
+<li><code>static mut</code>: mutable global state; truy cập cần <code>unsafe</code> và phải bảo đảm an toàn đồng bộ. Nên cân nhắc atomic hoặc lock.</li>
+</ul>
+</section>
+
+<section id="types">
+<h2>3. Data Types – Kiểu dữ liệu</h2>
+<p>Rust là ngôn ngữ statically typed. Kiểu được xác định tại compile time bằng annotation hoặc type inference. Hai nhóm cơ bản là scalar và compound types.</p>
+<h3>3.1. Integer types</h3>
+<table><tr><th>Signed</th><th>Unsigned</th><th>Kích thước</th></tr>
+<tr><td><code>i8</code></td><td><code>u8</code></td><td>8 bit</td></tr><tr><td><code>i16</code></td><td><code>u16</code></td><td>16 bit</td></tr>
+<tr><td><code>i32</code></td><td><code>u32</code></td><td>32 bit</td></tr><tr><td><code>i64</code></td><td><code>u64</code></td><td>64 bit</td></tr>
+<tr><td><code>i128</code></td><td><code>u128</code></td><td>128 bit</td></tr><tr><td><code>isize</code></td><td><code>usize</code></td><td>Theo kiến trúc máy</td></tr></table>
+<p>Phạm vi của <code>iN</code> là −2<sup>N−1</sup> đến 2<sup>N−1</sup>−1; của <code>uN</code> là 0 đến 2<sup>N</sup>−1.</p>
+<pre><code>let a: i8 = -100;
+let b: u8 = 255;
+let c: i32 = 100_000;
+let d: u64 = 1_000_000;
+let index: usize = 10;
+
+let decimal = 100;
+let hexadecimal = 0xFF;
+let octal = 0o77;
+let binary = 0b1111_0000;
+let byte = b'A';</code></pre>
+<p><code>i32</code> là integer mặc định trong nhiều tình huống suy luận; <code>usize</code> thường dùng cho index và kích thước. Hành vi overflow phụ thuộc build profile và phép toán được chọn.</p>
+<h3>3.2. Floating-point</h3>
+<table><tr><th>Type</th><th>Kích thước</th><th>Độ chính xác</th></tr><tr><td><code>f32</code></td><td>32 bit</td><td>Single precision</td></tr><tr><td><code>f64</code></td><td>64 bit</td><td>Double precision; mặc định</td></tr></table>
+<pre><code>let speed: f32 = 10.5;
+let distance: f64 = 1000.25;
+let infinity = f64::INFINITY;
+let nan = f64::NAN;</code></pre>
+<h3>3.3. Boolean và char</h3>
+<pre><code>let is_alive: bool = true;
+let character: char = 'Đ';
+let emoji: char = '⚔';</code></pre>
+<p><code>bool</code> có hai giá trị <code>true</code>/<code>false</code>. <code>char</code> là Unicode scalar value, chiếm 4 byte và dùng dấu nháy đơn.</p>
+<h3>3.4. Tuple</h3>
+<pre><code>let player: (u32, String, bool) =
+    (1, String::from("Dung"), true);
+
+let id = player.0;
+let (id, name, is_alive) = player;</code></pre>
+<p>Tuple nhóm nhiều giá trị có thể khác kiểu. Tuple rỗng <code>()</code> là Unit type, thường là kiểu trả về của function không trả giá trị hữu ích.</p>
+<h3>3.5. Array</h3>
+<pre><code>let numbers: [i32; 5] = [1, 2, 3, 4, 5];
+let zeros = [0u8; 1024];
+let first = numbers[0];</code></pre>
+<p>Array chứa các phần tử cùng kiểu và có độ dài cố định: <code>[Type; Length]</code>.</p>
+<h3>3.6. Slice</h3>
+<pre><code>let numbers = [10, 20, 30, 40, 50];
+let slice: &amp;[i32] = &amp;numbers[1..4];
+
+let mut values = [10, 20, 30];
+let part: &amp;mut [i32] = &amp;mut values[0..2];
+part[0] = 100;</code></pre>
+<p>Slice là view mượn trên một vùng phần tử liên tiếp, không sở hữu dữ liệu. Slice thường được truyền dưới dạng <code>&amp;[T]</code> hoặc <code>&amp;mut [T]</code>.</p>
+<h3>3.7. String và &amp;str</h3>
+<pre><code>let mut name = String::from("Dung");
+name.push_str(" Nguyen");
+name.push('!');
+
+let message: &amp;str = "Hello Rust";
+let borrowed: &amp;str = &amp;name;</code></pre>
+<table><tr><th><code>String</code></th><th><code>&amp;str</code></th></tr>
+<tr><td>Sở hữu dữ liệu UTF-8, có thể tăng/giảm kích thước.</td><td>String slice mượn dữ liệu, không sở hữu.</td></tr>
+<tr><td>Thường cấp phát heap.</td><td>Có thể trỏ đến string literal hoặc nội dung của String.</td></tr></table>
+<p>Không thể index String theo vị trí ký tự như <code>text[0]</code>, vì UTF-8 có độ dài byte thay đổi. Có thể truy cập theo byte hoặc duyệt theo <code>chars()</code>.</p>
+<h3>3.8. Các kiểu dữ liệu thường dùng khác</h3>
+<table><tr><th>Type</th><th>Ý nghĩa</th></tr>
+<tr><td><code>Option&lt;T&gt;</code></td><td>Giá trị có thể có hoặc không: <code>Some(T)</code>, <code>None</code>.</td></tr>
+<tr><td><code>Result&lt;T,E&gt;</code></td><td>Kết quả thành công hoặc lỗi: <code>Ok(T)</code>, <code>Err(E)</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code></td><td>Dynamic array.</td></tr><tr><td><code>Box&lt;T&gt;</code></td><td>Owning pointer thường dùng cho heap allocation.</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Shared ownership, single-threaded.</td></tr><tr><td><code>Arc&lt;T&gt;</code></td><td>Atomic reference counting, dùng được giữa threads khi T đáp ứng yêu cầu.</td></tr>
+<tr><td><code>Cell&lt;T&gt;</code>, <code>RefCell&lt;T&gt;</code></td><td>Interior mutability.</td></tr><tr><td><code>Mutex&lt;T&gt;</code>, <code>RwLock&lt;T&gt;</code></td><td>Đồng bộ truy cập dữ liệu.</td></tr>
+<tr><td><code>Cow&lt;'a,T&gt;</code></td><td>Clone-on-write.</td></tr></table>
+</section>
+
+<section id="operators">
+<h2>4. Operators và Expressions</h2>
+<h3>4.1. Arithmetic, comparison và logical operators</h3>
+<table><tr><th>Nhóm</th><th>Operators</th><th>Ý nghĩa</th></tr>
+<tr><td>Arithmetic</td><td><code>+ - * / %</code></td><td>Cộng, trừ, nhân, chia, phần dư.</td></tr>
+<tr><td>Comparison</td><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td>So sánh; kết quả là bool.</td></tr>
+<tr><td>Logical</td><td><code>&amp;&amp; || !</code></td><td>AND, OR, NOT; AND/OR có short-circuit.</td></tr>
+</table>
+<pre><code>let a = 10;
+let b = 3;
+
+let sum = a + b;
+let remainder = a % b;
+let is_less = a &lt; b;
+let valid = is_less || b == 3;</code></pre>
+<h3>4.2. Bitwise operators</h3>
+<table><tr><th>Operator</th><th>Chức năng</th></tr><tr><td><code>&amp;</code></td><td>Bitwise AND</td></tr><tr><td><code>|</code></td><td>Bitwise OR</td></tr><tr><td><code>^</code></td><td>Bitwise XOR</td></tr><tr><td><code>!</code></td><td>Bitwise NOT với integer</td></tr><tr><td><code>&lt;&lt;</code></td><td>Left shift</td></tr><tr><td><code>&gt;&gt;</code></td><td>Right shift</td></tr></table>
+<pre><code>let a: u8 = 0b1100;
+let b: u8 = 0b1010;
+let and = a &amp; b;
+let or = a | b;
+let xor = a ^ b;
+let shifted = a &lt;&lt; 1;</code></pre>
+<h3>4.3. Compound assignment</h3>
+<pre><code>let mut value = 10;
+value += 5;
+value -= 2;
+value *= 2;
+value /= 2;
+value %= 3;
+value &amp;= 0b1111;
+value |= 0b0001;
+value ^= 0b0010;
+value &lt;&lt;= 1;
+value &gt;&gt;= 1;</code></pre>
+<h3>4.4. References, ranges và casting</h3>
+<pre><code>let value = 100;
+let reference = &amp;value;
+println!("{}", *reference);
+
+let exclusive = 0..10;    // 0 đến trước 10
+let inclusive = 0..=10;  // bao gồm 10
+let all = ..;
+
+let source: i32 = 100;
+let converted = source as u32;</code></pre>
+<p>Với phép chuyển đổi có khả năng thất bại hoặc mất dữ liệu, cân nhắc <code>TryFrom</code>/<code>TryInto</code> thay vì dùng <code>as</code> một cách tùy tiện.</p>
+<h3>4.5. Statements và expressions</h3>
+<p>Rust là expression-oriented language. Expression tạo ra giá trị; statement thực hiện hành động và thường kết thúc bằng dấu chấm phẩy.</p>
+<pre><code>let x = 10; // statement
+
+let y = {
+    let a = 10;
+    let b = 20;
+    a + b      // expression cuối block
+};
+
+fn calculate() -&gt; i32 {
+    10 + 20    // implicit return
+}</code></pre>
+<div class="callout">Dấu <code>;</code> sau expression cuối block sẽ khiến block trả về <code>()</code> thay vì giá trị của expression đó.</div>
+</section>
+
+<section id="control">
+<h2>5. Conditional Statements và Control Flow</h2>
+<h3>5.1. if / else if / else</h3>
+<pre><code>let health = 50;
+
+if health &gt;= 80 {
+    println!("Healthy");
+} else if health &gt;= 30 {
+    println!("Injured");
+} else if health &gt; 0 {
+    println!("Critical");
+} else {
+    println!("Dead");
+}</code></pre>
+<p>Rust không yêu cầu dấu ngoặc đơn quanh điều kiện. <code>if</code> cũng là expression:</p>
+<pre><code>let health = 50;
+let status = if health &gt; 0 { "Alive" } else { "Dead" };</code></pre>
+<p>Các nhánh phải trả về cùng một kiểu dữ liệu.</p>
+<h3>5.2. match</h3>
+<pre><code>let state = 2;
+
+let message = match state {
+    0 =&gt; "Disconnected",
+    1 =&gt; "Connecting",
+    2 =&gt; "Connected",
+    _ =&gt; "Unknown",
+};</code></pre>
+<p><code>match</code> phải exhaustive: tất cả trường hợp đều được xử lý. Wildcard <code>_</code> khớp các trường hợp còn lại.</p>
+<pre><code>let number = Some(10);
+
+match number {
+    Some(value) if value &gt; 5 =&gt; println!("Greater than 5"),
+    Some(value) =&gt; println!("Value: {}", value),
+    None =&gt; println!("No value"),
+}</code></pre>
+<h3>5.3. if let và let-else</h3>
+<pre><code>let player_id = Some(100);
+
+if let Some(id) = player_id {
+    println!("Player ID: {}", id);
+}
+
+fn process_player(player_id: Option&lt;u32&gt;) {
+    let Some(id) = player_id else {
+        println!("Invalid player");
+        return;
+    };
+    println!("Processing player {}", id);
+}</code></pre>
+<h3>5.4. loop, while và for</h3>
+<pre><code>let mut count = 0;
+loop {
+    count += 1;
+    if count == 5 {
+        break count * 10; // loop có thể trả về giá trị
+    }
+};
+
+let mut index = 0;
+while index &lt; 10 {
+    index += 1;
+}
+
+let numbers = [10, 20, 30];
+for number in numbers {
+    println!("{}", number);
+}
+for i in 0..10 {
+    println!("{}", i);
+}</code></pre>
+<h3>5.5. break, continue và labeled loops</h3>
+<pre><code>for i in 0..10 {
+    if i == 3 { continue; }
+    if i == 7 { break; }
+    println!("{}", i);
+}
+
+'outer: for x in 0..5 {
+    for y in 0..5 {
+        if x == 2 &amp;&amp; y == 2 {
+            break 'outer;
+        }
+    }
+}</code></pre>
+<table><tr><th>Cấu trúc</th><th>Chức năng</th></tr>
+<tr><td><code>if / else</code></td><td>Rẽ nhánh điều kiện.</td></tr><tr><td><code>match</code></td><td>Pattern matching exhaustive.</td></tr>
+<tr><td><code>if let</code></td><td>Match một pattern.</td></tr><tr><td><code>let...else</code></td><td>Destructure; nhánh thất bại phải diverge khỏi scope hiện tại.</td></tr>
+<tr><td><code>loop</code></td><td>Vòng lặp vô hạn.</td></tr><tr><td><code>while</code></td><td>Vòng lặp có điều kiện.</td></tr>
+<tr><td><code>for</code></td><td>Duyệt iterator.</td></tr><tr><td><code>break</code>, <code>continue</code></td><td>Thoát hoặc bỏ qua iteration hiện tại.</td></tr>
+<tr><td><code>return</code></td><td>Thoát function.</td></tr></table>
+</section>
+
+<section id="functions">
+<h2>6. Functions, Closures và Modules</h2>
+<h3>6.1. Functions</h3>
+<pre><code>fn add(a: i32, b: i32) -&gt; i32 {
+    a + b
+}
+
+fn create_player(id: u32, name: String, health: f32) {
+    println!("{} {} {}", id, name, health);
+}</code></pre>
+<p>Function có thể trả về bằng expression cuối block hoặc dùng <code>return</code>. Rust không hỗ trợ default arguments hay function overloading theo cách truyền thống của C#.</p>
+<h3>6.2. Methods và associated functions</h3>
+<pre><code>struct Player {
+    health: u32,
+}
+
+impl Player {
+    fn new(health: u32) -&gt; Self {
+        Self { health }
+    }
+
+    fn take_damage(&amp;mut self, damage: u32) {
+        self.health -= damage;
+    }
+
+    fn get_health(&amp;self) -&gt; u32 {
+        self.health
+    }
+}
+
+let mut player = Player::new(100);
+player.take_damage(10);</code></pre>
+<table><tr><th>Receiver</th><th>Ý nghĩa</th></tr>
+<tr><td><code>&amp;self</code></td><td>Borrow immutable instance.</td></tr><tr><td><code>&amp;mut self</code></td><td>Borrow mutable instance.</td></tr>
+<tr><td><code>self</code></td><td>Consume ownership của instance.</td></tr><tr><td><code>Self</code></td><td>Kiểu hiện tại.</td></tr></table>
+<p>Associated function không nhận receiver, thường dùng làm constructor như <code>Player::new()</code>.</p>
+<h3>6.3. Closures</h3>
+<pre><code>let add = |a: i32, b: i32| -&gt; i32 { a + b };
+
+let multiplier = 10;
+let calculate = |value| value * multiplier;
+
+let mut count = 0;
+let mut increment = || count += 1;
+increment();</code></pre>
+<table><tr><th>Trait</th><th>Đặc điểm</th></tr>
+<tr><td><code>Fn</code></td><td>Có thể gọi nhiều lần; không cần mutable access đến captured environment.</td></tr>
+<tr><td><code>FnMut</code></td><td>Có thể thay đổi captured environment.</td></tr>
+<tr><td><code>FnOnce</code></td><td>Có thể tiêu thụ captured values; gọi được ít nhất một lần.</td></tr></table>
+<h3>6.4. Modules và visibility</h3>
+<pre><code>mod network {
+    pub struct Connection {
+        pub id: u32,
+    }
+
+    pub fn connect() {
+        println!("Connecting...");
+    }
+}
+
+use std::collections::HashMap;
+use std::io::{self, Read, Write};
+use std::collections::HashMap as Map;</code></pre>
+<table><tr><th>Modifier</th><th>Phạm vi</th></tr>
+<tr><td>Không có <code>pub</code></td><td>Private theo quy tắc module.</td></tr>
+<tr><td><code>pub</code></td><td>Public theo module path.</td></tr>
+<tr><td><code>pub(crate)</code></td><td>Trong crate hiện tại.</td></tr>
+<tr><td><code>pub(super)</code></td><td>Parent module.</td></tr>
+<tr><td><code>pub(in path)</code></td><td>Module path được chỉ định.</td></tr></table>
+<h3>6.5. Package, crate và module</h3>
+<ul><li><b>Package:</b> đơn vị Cargo quản lý, có manifest <code>Cargo.toml</code>.</li><li><b>Crate:</b> đơn vị biên dịch; có thể là binary hoặc library crate.</li><li><b>Module:</b> tổ chức namespace và visibility bên trong crate.</li></ul>
+</section>
+
+<section id="data-structures">
+<h2>7. Data Structures – Cấu trúc dữ liệu</h2>
+<h3>7.1. Struct</h3>
+<pre><code>// Named struct
+struct Player {
+    id: u32,
+    name: String,
+    health: f32,
+    is_alive: bool,
+}
+
+let player = Player {
+    id: 1,
+    name: String::from("Dung"),
+    health: 100.0,
+    is_alive: true,
+};
+
+// Tuple struct
+struct Position(f32, f32, f32);
+let position = Position(10.0, 20.0, 30.0);
+
+// Unit struct
+struct NetworkManager;
+let manager = NetworkManager;</code></pre>
+<h3>7.2. Enum</h3>
+<pre><code>enum ConnectionState {
+    Disconnected,
+    Connecting,
+    Connected,
+    Reconnecting,
+}
+
+enum NetworkMessage {
+    Connect(u32),
+    Disconnect(u32),
+    SendData(Vec&lt;u8&gt;),
+    Error(String),
+}
+
+let message = NetworkMessage::Connect(100);
+
+match message {
+    NetworkMessage::Connect(id) =&gt; println!("Connect: {}", id),
+    NetworkMessage::Disconnect(id) =&gt; println!("Disconnect: {}", id),
+    NetworkMessage::SendData(data) =&gt; println!("Bytes: {}", data.len()),
+    NetworkMessage::Error(error) =&gt; println!("{}", error),
+}</code></pre>
+<p>Enum variants có thể không chứa dữ liệu, chứa một giá trị, tuple-like fields hoặc struct-like fields. Đây là nền tảng cho algebraic data types và state modeling.</p>
+<h3>7.3. Union</h3>
+<pre><code>union Value {
+    integer: u32,
+    float: f32,
+}
+
+let value = Value { integer: 100 };
+unsafe {
+    println!("{}", value.integer);
+}</code></pre>
+<p>Union chia sẻ vùng nhớ giữa các fields; đọc field thường yêu cầu <code>unsafe</code>. Chủ yếu dùng trong low-level programming và FFI, không thay thế enum thông thường.</p>
+<h3>7.4. Generics trong data structures</h3>
+<pre><code>struct Container&lt;T&gt; {
+    value: T,
+}
+
+struct Pair&lt;T, U&gt; {
+    first: T,
+    second: U,
+}
+
+let integer = Container { value: 100 };
+let text = Container { value: String::from("Rust") };</code></pre>
+<h3>7.5. Standard collections</h3>
+<table><tr><th>Nhóm</th><th>Collection</th><th>Đặc điểm</th></tr>
+<tr><td>Sequence</td><td><code>Vec&lt;T&gt;</code></td><td>Growable array, truy cập index hiệu quả.</td></tr>
+<tr><td>Sequence</td><td><code>VecDeque&lt;T&gt;</code></td><td>Double-ended queue, ring buffer.</td></tr>
+<tr><td>Sequence</td><td><code>LinkedList&lt;T&gt;</code></td><td>Doubly linked list; ít khi là lựa chọn mặc định.</td></tr>
+<tr><td>Map</td><td><code>HashMap&lt;K,V&gt;</code></td><td>Key-value hash table, không đảm bảo thứ tự.</td></tr>
+<tr><td>Map</td><td><code>BTreeMap&lt;K,V&gt;</code></td><td>Key-value map có thứ tự.</td></tr>
+<tr><td>Set</td><td><code>HashSet&lt;T&gt;</code></td><td>Unique elements, không đảm bảo thứ tự.</td></tr>
+<tr><td>Set</td><td><code>BTreeSet&lt;T&gt;</code></td><td>Unique elements có thứ tự.</td></tr>
+<tr><td>Priority queue</td><td><code>BinaryHeap&lt;T&gt;</code></td><td>Max-heap mặc định.</td></tr></table>
+<h4>Vec – Dynamic array</h4>
+<pre><code>let mut numbers: Vec&lt;i32&gt; = Vec::new();
+numbers.push(10);
+numbers.push(20);
+let first = numbers[0];
+let last = numbers.pop();
+
+let values = vec![1, 2, 3, 4, 5];</code></pre>
+<p>Methods thường dùng: <code>new()</code>, <code>with_capacity()</code>, <code>push()</code>, <code>pop()</code>, <code>insert()</code>, <code>remove()</code>, <code>len()</code>, <code>capacity()</code>, <code>clear()</code>, <code>contains()</code>, <code>sort()</code>.</p>
+<h4>VecDeque – Double-ended queue</h4>
+<pre><code>use std::collections::VecDeque;
+
+let mut queue = VecDeque::new();
+queue.push_back(10);
+queue.push_back(20);
+queue.push_front(5);
+let first = queue.pop_front();
+let last = queue.pop_back();</code></pre>
+<h4>LinkedList – Doubly linked list</h4>
+<pre><code>use std::collections::LinkedList;
+
+let mut list = LinkedList::new();
+list.push_back(10);
+list.push_back(20);
+list.push_front(5);
+list.pop_front();</code></pre>
+<p>Không hỗ trợ truy cập index hiệu quả. Trong nhiều trường hợp, Vec hoặc VecDeque có locality và performance tốt hơn.</p>
+<h4>HashMap – Hash table</h4>
+<pre><code>use std::collections::HashMap;
+
+let mut players: HashMap&lt;u32, String&gt; = HashMap::new();
+players.insert(1, String::from("Dung"));
+players.insert(2, String::from("An"));
+
+if let Some(name) = players.get(&amp;1) {
+    println!("{}", name);
+}
+
+players.entry(3).or_insert(String::from("New Player"));</code></pre>
+<p>Methods: <code>insert()</code>, <code>get()</code>, <code>remove()</code>, <code>contains_key()</code>, <code>keys()</code>, <code>values()</code>, <code>entry()</code>, <code>len()</code>.</p>
+<h4>BTreeMap – Ordered map</h4>
+<pre><code>use std::collections::BTreeMap;
+
+let mut players = BTreeMap::new();
+players.insert(3, "Player C");
+players.insert(1, "Player A");
+players.insert(2, "Player B");
+
+for (id, name) in &amp;players {
+    println!("{}: {}", id, name);
+}</code></pre>
+<h4>HashSet và BTreeSet</h4>
+<pre><code>use std::collections::HashSet;
+
+let mut ids = HashSet::new();
+ids.insert(1);
+ids.insert(2);
+ids.insert(1); // duplicate không tạo entry mới
+
+let a: HashSet&lt;i32&gt; = [1, 2, 3].into_iter().collect();
+let b: HashSet&lt;i32&gt; = [2, 3, 4].into_iter().collect();
+
+let union = a.union(&amp;b);
+let intersection = a.intersection(&amp;b);
+let difference = a.difference(&amp;b);</code></pre>
+<pre><code>use std::collections::BTreeSet;
+
+let mut ordered = BTreeSet::new();
+ordered.insert(30);
+ordered.insert(10);
+ordered.insert(20);</code></pre>
+<h4>BinaryHeap – Priority queue</h4>
+<pre><code>use std::collections::BinaryHeap;
+use std::cmp::Reverse;
+
+let mut max_heap = BinaryHeap::new();
+max_heap.push(10);
+max_heap.push(50);
+max_heap.push(20);
+let maximum = max_heap.pop(); // Some(50)
+
+let mut min_heap = BinaryHeap::new();
+min_heap.push(Reverse(10));
+min_heap.push(Reverse(50));
+min_heap.push(Reverse(20));
+let minimum = min_heap.pop(); // Some(Reverse(10))</code></pre>
+<h3>7.6. Chọn collection theo use case</h3>
+<table><tr><th>Cấu trúc</th><th>Use case tham khảo</th></tr>
+<tr><td><code>Vec&lt;T&gt;</code></td><td>Entity list, packet buffers, danh sách phần tử.</td></tr>
+<tr><td><code>VecDeque&lt;T&gt;</code></td><td>Queue, event processing, ring-buffer-like workflows.</td></tr>
+<tr><td><code>HashMap&lt;K,V&gt;</code></td><td>Player lookup, cache, mapping ID sang state.</td></tr>
+<tr><td><code>BTreeMap&lt;K,V&gt;</code></td><td>Sorted records, range queries.</td></tr>
+<tr><td><code>HashSet&lt;T&gt;</code></td><td>Unique IDs, membership checks.</td></tr>
+<tr><td><code>BinaryHeap&lt;T&gt;</code></td><td>Scheduling, priority processing.</td></tr></table>
+<div class="callout">Vec và HashMap là lựa chọn tổng quát phổ biến, nhưng collection phù hợp phụ thuộc access pattern, allocation, cache locality và yêu cầu thứ tự.</div>
+</section>
+
+<section id="ownership">
+<h2>8. Ownership, Borrowing và Lifetimes</h2>
+<p class="lead">Ownership system là nền tảng quản lý bộ nhớ của Rust. Nó cho phép kiểm tra nhiều lỗi memory safety tại compile time mà không cần garbage collector.</p>
+<h3>8.1. Ba quy tắc ownership</h3>
+<ol><li>Mỗi value có một owner.</li><li>Tại một thời điểm, mỗi value chỉ có một owner.</li><li>Khi owner ra khỏi scope, value được drop.</li></ol>
+<h3>8.2. Copy, Move và Clone</h3>
+<pre><code>// Copy
+let a = 10;
+let b = a;
+println!("{} {}", a, b);
+
+// Move
+let first = String::from("Hello");
+let second = first;
+// first không còn được sử dụng hợp lệ.
+
+// Clone: tạo bản sao độc lập
+let original = String::from("Rust");
+let duplicate = original.clone();</code></pre>
+<p>Các scalar types như integer, bool, char và floating-point thường implement Copy. String không implement Copy vì move ownership sẽ tránh sao chép heap buffer ngầm.</p>
+<h3>8.3. Borrowing – References</h3>
+<pre><code>fn print_name(name: &amp;String) {
+    println!("{}", name);
+}
+
+let name = String::from("Dung");
+print_name(&amp;name);
+println!("{}", name); // ownership vẫn thuộc name</code></pre>
+<h3>8.4. Mutable references</h3>
+<pre><code>fn append_name(name: &amp;mut String) {
+    name.push_str(" Nguyen");
+}
+
+let mut name = String::from("Dung");
+append_name(&amp;mut name);</code></pre>
+<p>Quy tắc borrowing cốt lõi:</p>
+<ul><li>Có thể có nhiều immutable references cùng lúc.</li><li>Hoặc một mutable reference tại một thời điểm.</li><li>Không thể có mutable reference đồng thời với các reference khác đang được sử dụng đến cùng dữ liệu.</li><li>Reference phải luôn hợp lệ trong suốt thời gian được sử dụng.</li></ul>
+<h3>8.5. Lifetimes</h3>
+<pre><code>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() { x } else { y }
+}</code></pre>
+<p><code>'a</code> là lifetime parameter. Lifetime giúp compiler xác minh reference không vượt quá vòng đời dữ liệu mà nó trỏ tới; nó không tự kéo dài vòng đời của dữ liệu.</p>
+<h3>8.6. Smart pointers</h3>
+<table><tr><th>Type</th><th>Mục đích</th></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Single ownership, heap allocation.</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Shared ownership, single-threaded.</td></tr>
+<tr><td><code>Arc&lt;T&gt;</code></td><td>Atomic reference counting, chia sẻ giữa threads.</td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>Runtime borrow checking.</td></tr>
+<tr><td><code>Mutex&lt;T&gt;</code></td><td>Mutual exclusion.</td></tr>
+<tr><td><code>RwLock&lt;T&gt;</code></td><td>Nhiều readers hoặc một writer.</td></tr>
+<tr><td><code>Weak&lt;T&gt;</code></td><td>Non-owning reference trong reference-counted graph.</td></tr></table>
+<pre><code>let value = Box::new(100);
+
+use std::sync::Arc;
+let data = Arc::new(vec![1, 2, 3]);
+let shared = Arc::clone(&amp;data);</code></pre>
+</section>
+
+<section id="generics">
+<h2>9. Generics, Traits và Type System</h2>
+<h3>9.1. Generics</h3>
+<pre><code>fn identity&lt;T&gt;(value: T) -&gt; T {
+    value
+}
+
+struct Pair&lt;T, U&gt; {
+    first: T,
+    second: U,
+}</code></pre>
+<p>Generics cho phép tái sử dụng function, struct, enum và method với nhiều kiểu dữ liệu.</p>
+<h3>9.2. Traits</h3>
+<pre><code>trait NetworkEntity {
+    fn connect(&amp;self);
+    fn disconnect(&amp;self);
+}
+
+struct Player {
+    id: u32,
+}
+
+impl NetworkEntity for Player {
+    fn connect(&amp;self) {
+        println!("Player connected");
+    }
+
+    fn disconnect(&amp;self) {
+        println!("Player disconnected");
+    }
+}</code></pre>
+<table><tr><th>Trait</th><th>Chức năng</th></tr>
+<tr><td><code>Copy</code>, <code>Clone</code></td><td>Copy semantics và explicit cloning.</td></tr>
+<tr><td><code>Debug</code>, <code>Display</code></td><td>Debug và user-facing formatting.</td></tr>
+<tr><td><code>Default</code></td><td>Giá trị mặc định.</td></tr>
+<tr><td><code>PartialEq</code>, <code>Eq</code></td><td>Equality.</td></tr>
+<tr><td><code>PartialOrd</code>, <code>Ord</code></td><td>Ordering.</td></tr>
+<tr><td><code>Hash</code></td><td>Hashing.</td></tr>
+<tr><td><code>Send</code>, <code>Sync</code></td><td>Thread-safety marker traits.</td></tr>
+<tr><td><code>Iterator</code>, <code>IntoIterator</code></td><td>Iterator protocol.</td></tr>
+<tr><td><code>From</code>, <code>Into</code>, <code>AsRef</code></td><td>Conversion và borrowing abstractions.</td></tr>
+<tr><td><code>Drop</code></td><td>Cleanup khi value bị drop.</td></tr></table>
+<h3>9.3. Trait bounds</h3>
+<pre><code>fn print_value&lt;T: std::fmt::Display&gt;(value: T) {
+    println!("{}", value);
+}
+
+fn process&lt;T&gt;(value: T)
+where
+    T: Clone + std::fmt::Debug,
+{
+    println!("{:?}", value.clone());
+}</code></pre>
+<h3>9.4. Trait objects và dispatch</h3>
+<pre><code>trait Entity {
+    fn update(&amp;self);
+}
+
+struct Player;
+
+impl Entity for Player {
+    fn update(&amp;self) {
+        println!("Update player");
+    }
+}
+
+let entity: Box&lt;dyn Entity&gt; = Box::new(Player);
+entity.update();</code></pre>
+<table><tr><th><code>impl Trait</code> / generic</th><th><code>dyn Trait</code></th></tr>
+<tr><td>Thường dùng static dispatch và monomorphization.</td><td>Dynamic dispatch qua vtable.</td></tr>
+<tr><td>Concrete type được xác định khi biên dịch.</td><td>Cho phép xử lý các concrete types khác nhau qua trait object.</td></tr></table>
+<h3>9.5. Type aliases và associated types</h3>
+<pre><code>type PlayerId = u32;
+type PlayerMap = std::collections::HashMap&lt;PlayerId, String&gt;;
+
+trait NetworkProtocol {
+    type Message;
+    fn serialize(&amp;self, message: &amp;Self::Message) -&gt; Vec&lt;u8&gt;;
+}</code></pre>
+<p>Type alias chỉ tạo tên thay thế, không tạo kiểu mới độc lập. Associated type là kiểu liên kết do trait định nghĩa và implementation cụ thể hóa.</p>
+</section>
+
+<section id="errors">
+<h2>10. Error Handling – Xử lý lỗi</h2>
+<h3>10.1. Option</h3>
+<pre><code>fn find_player(id: u32) -&gt; Option&lt;String&gt; {
+    if id == 1 {
+        Some(String::from("Dung"))
+    } else {
+        None
+    }
+}
+
+match find_player(1) {
+    Some(player) =&gt; println!("{}", player),
+    None =&gt; println!("Player not found"),
+}</code></pre>
+<p>Methods thường gặp: <code>is_some()</code>, <code>is_none()</code>, <code>unwrap()</code>, <code>expect()</code>, <code>unwrap_or()</code>, <code>map()</code>, <code>and_then()</code>. <code>unwrap()</code> panic nếu là None.</p>
+<h3>10.2. Result</h3>
+<pre><code>fn divide(a: f64, b: f64) -&gt; Result&lt;f64, String&gt; {
+    if b == 0.0 {
+        return Err(String::from("Division by zero"));
+    }
+    Ok(a / b)
+}
+
+match divide(10.0, 2.0) {
+    Ok(value) =&gt; println!("{}", value),
+    Err(error) =&gt; println!("{}", error),
+}</code></pre>
+<h3>10.3. Toán tử ?</h3>
+<pre><code>use std::fs;
+
+fn read_config() -&gt; Result&lt;String, std::io::Error&gt; {
+    let content = fs::read_to_string("config.json")?;
+    Ok(content)
+}</code></pre>
+<p><code>?</code> trả về sớm nếu gặp lỗi tương thích với kiểu return của function, hoặc unwrap giá trị thành công để tiếp tục.</p>
+<h3>10.4. Custom errors và panic</h3>
+<pre><code>#[derive(Debug)]
+enum NetworkError {
+    ConnectionFailed,
+    Timeout,
+    InvalidPacket,
+}
+
+panic!("Unexpected invariant violation");</code></pre>
+<table><tr><th><code>Result</code></th><th><code>panic!</code></th></tr>
+<tr><td>Dùng cho lỗi có thể dự kiến và truyền cho caller xử lý.</td><td>Dùng khi chương trình không thể tiếp tục theo logic hiện tại, ví dụ invariant bị phá vỡ.</td></tr>
+<tr><td>Không nhất thiết dừng chương trình.</td><td>Unwind hoặc abort tùy cấu hình.</td></tr></table>
+</section>
+
+<section id="iterators">
+<h2>11. Iterators và Macros</h2>
+<h3>11.1. Iterators</h3>
+<pre><code>let numbers = vec![1, 2, 3, 4, 5];
+let mut iter = numbers.iter();
+
+println!("{:?}", iter.next());
+println!("{:?}", iter.next());
+
+let even_times_ten: Vec&lt;i32&gt; = numbers
+    .iter()
+    .filter(|&amp;&amp;x| x % 2 == 0)
+    .map(|&amp;x| x * 10)
+    .collect();</code></pre>
+<table><tr><th>Method</th><th>Chức năng</th></tr>
+<tr><td><code>iter()</code></td><td>Duyệt immutable references.</td></tr>
+<tr><td><code>iter_mut()</code></td><td>Duyệt mutable references.</td></tr>
+<tr><td><code>into_iter()</code></td><td>Tạo iterator theo IntoIterator; với collection sở hữu, thường tiêu thụ collection.</td></tr>
+<tr><td><code>map()</code></td><td>Transform elements.</td></tr><tr><td><code>filter()</code>, <code>filter_map()</code></td><td>Lọc hoặc lọc kết hợp chuyển đổi.</td></tr>
+<tr><td><code>fold()</code></td><td>Reduce với accumulator.</td></tr><tr><td><code>for_each()</code></td><td>Thực thi closure cho từng phần tử.</td></tr>
+<tr><td><code>enumerate()</code></td><td>Thêm index.</td></tr><tr><td><code>zip()</code></td><td>Kết hợp hai iterators.</td></tr>
+<tr><td><code>take()</code>, <code>skip()</code></td><td>Lấy hoặc bỏ qua N phần tử.</td></tr>
+<tr><td><code>find()</code>, <code>any()</code>, <code>all()</code></td><td>Tìm và kiểm tra điều kiện.</td></tr>
+<tr><td><code>collect()</code>, <code>count()</code></td><td>Thu thập hoặc đếm.</td></tr></table>
+<h3>11.2. Macros có sẵn</h3>
+<table><tr><th>Macro</th><th>Chức năng</th></tr>
+<tr><td><code>println!</code>, <code>print!</code></td><td>In ra console.</td></tr>
+<tr><td><code>format!</code></td><td>Tạo String đã format.</td></tr>
+<tr><td><code>vec!</code></td><td>Tạo Vec.</td></tr>
+<tr><td><code>assert!</code>, <code>assert_eq!</code>, <code>assert_ne!</code></td><td>Assertions.</td></tr>
+<tr><td><code>panic!</code></td><td>Khởi phát panic.</td></tr>
+<tr><td><code>dbg!</code></td><td>Debug expression.</td></tr>
+<tr><td><code>todo!</code>, <code>unimplemented!</code></td><td>Placeholder trong quá trình phát triển.</td></tr>
+<tr><td><code>matches!</code></td><td>Kiểm tra pattern.</td></tr>
+<tr><td><code>include_str!</code>, <code>include_bytes!</code></td><td>Nhúng file vào binary.</td></tr>
+<tr><td><code>concat!</code>, <code>stringify!</code></td><td>Nối literals hoặc chuyển tokens thành string.</td></tr></table>
+<h3>11.3. Declarative macro</h3>
+<pre><code>macro_rules! create_function {
+    ($name:ident) =&gt; {
+        fn $name() {
+            println!("Function created");
+        }
+    };
+}
+
+create_function!(hello);
+
+fn main() {
+    hello();
+}</code></pre>
+<p>Rust còn có procedural macros: derive macros, attribute-like macros và function-like macros.</p>
+</section>
+
+<section id="advanced">
+<h2>12. Attributes, Async và Concurrency</h2>
+<h3>12.1. Attributes</h3>
+<pre><code>#[derive(Debug, Clone)]
+struct Player {
+    id: u32,
+}
+
+#[allow(dead_code)]
+fn unused_function() {}
+
+#[cfg(target_os = "windows")]
+fn windows_function() {}</code></pre>
+<table><tr><th>Attribute</th><th>Chức năng</th></tr>
+<tr><td><code>#[derive(...)]</code></td><td>Tự động implement traits.</td></tr>
+<tr><td><code>#[allow(...)]</code>, <code>#[warn(...)]</code>, <code>#[deny(...)]</code></td><td>Điều khiển lint.</td></tr>
+<tr><td><code>#[cfg(...)]</code></td><td>Conditional compilation.</td></tr>
+<tr><td><code>#[test]</code></td><td>Đánh dấu test.</td></tr>
+<tr><td><code>#[inline]</code></td><td>Gợi ý inline.</td></tr>
+<tr><td><code>#[repr(...)]</code></td><td>Điều chỉnh representation.</td></tr>
+<tr><td><code>#[must_use]</code></td><td>Cảnh báo khi bỏ qua kết quả.</td></tr></table>
+<h3>12.2. Async / Await</h3>
+<pre><code>async fn connect() {
+    println!("Connecting...");
+}
+
+async fn run() {
+    connect().await;
+}</code></pre>
+<p>Gọi async function tạo ra một Future; future cần được poll bởi executor để tiến triển. Standard Library định nghĩa Future abstraction nhưng không cung cấp một async runtime tổng quát. Tokio và async-std là các runtime thuộc hệ sinh thái crates.</p>
+<h3>12.3. Threads</h3>
+<pre><code>use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        println!("Running in another thread");
+    });
+
+    handle.join().unwrap();
+}</code></pre>
+<h3>12.4. Synchronization primitives</h3>
+<table><tr><th>Type</th><th>Chức năng</th></tr>
+<tr><td><code>Mutex&lt;T&gt;</code></td><td>Mutual exclusion.</td></tr><tr><td><code>RwLock&lt;T&gt;</code></td><td>Read/write lock.</td></tr>
+<tr><td><code>AtomicBool</code>, <code>AtomicUsize</code></td><td>Atomic operations trên primitive values.</td></tr>
+<tr><td><code>Condvar</code></td><td>Condition variable.</td></tr><tr><td><code>OnceLock&lt;T&gt;</code></td><td>Initialize once.</td></tr>
+<tr><td><code>Barrier</code></td><td>Đồng bộ nhóm threads.</td></tr><tr><td><code>mpsc</code></td><td>Multi-producer, single-consumer channel.</td></tr></table>
+<pre><code>use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let shared = Arc::clone(&amp;counter);
+
+    let handle = thread::spawn(move || {
+        let mut value = shared.lock().unwrap();
+        *value += 1;
+    });
+
+    handle.join().unwrap();
+    println!("{}", *counter.lock().unwrap());
+}</code></pre>
+</section>
+
+<section id="keywords">
+<h2>13. Tổng hợp Keywords và Syntax</h2>
+<h3>13.1. Nhóm từ khóa</h3>
+<table><tr><th>Nhóm</th><th>Keywords / tokens thường gặp</th></tr>
+<tr><td>Variables</td><td><code>let</code>, <code>mut</code>, <code>const</code>, <code>static</code></td></tr>
+<tr><td>Functions</td><td><code>fn</code>, <code>return</code></td></tr>
+<tr><td>Conditions</td><td><code>if</code>, <code>else</code>, <code>match</code></td></tr>
+<tr><td>Loops</td><td><code>loop</code>, <code>while</code>, <code>for</code>, <code>break</code>, <code>continue</code></td></tr>
+<tr><td>Structures</td><td><code>struct</code>, <code>enum</code>, <code>union</code></td></tr>
+<tr><td>Modules</td><td><code>mod</code>, <code>use</code>, <code>pub</code>, <code>crate</code>, <code>super</code>, <code>self</code></td></tr>
+<tr><td>Implementation</td><td><code>impl</code>, <code>trait</code>, <code>type</code></td></tr>
+<tr><td>Generics</td><td><code>where</code>, <code>dyn</code>, <code>Self</code></td></tr>
+<tr><td>Ownership</td><td><code>move</code>, <code>ref</code></td></tr>
+<tr><td>Async</td><td><code>async</code>, <code>await</code></td></tr>
+<tr><td>Unsafe / FFI</td><td><code>unsafe</code>, <code>extern</code></td></tr>
+<tr><td>Macros / patterns</td><td><code>macro_rules!</code>, <code>_</code>, <code>..</code></td></tr></table>
+<p class="muted">Đây là danh sách tra cứu các từ khóa và tokens thường gặp, không phải danh sách chính thức đầy đủ. Một số từ như <code>try</code>, <code>yield</code>, <code>gen</code> có trạng thái reserved hoặc contextual tùy phiên bản Rust.</p>
+<h3>13.2. Syntax patterns</h3>
+<table><tr><th>Cấu trúc</th><th>Syntax</th></tr>
+<tr><td>Variable</td><td><code>let name = value;</code></td></tr>
+<tr><td>Mutable variable</td><td><code>let mut name = value;</code></td></tr>
+<tr><td>Constant</td><td><code>const NAME: Type = value;</code></td></tr>
+<tr><td>Function</td><td><code>fn name(args) -&gt; Type {}</code></td></tr>
+<tr><td>Struct / Enum</td><td><code>struct Name { field: Type }</code> / <code>enum Name { A, B }</code></td></tr>
+<tr><td>Trait</td><td><code>trait Name {}</code></td></tr>
+<tr><td>Implementation</td><td><code>impl Type {}</code></td></tr>
+<tr><td>Trait implementation</td><td><code>impl Trait for Type {}</code></td></tr>
+<tr><td>Generic</td><td><code>fn name&lt;T&gt;(value: T) {}</code></td></tr>
+<tr><td>Lifetime</td><td><code>fn name&lt;'a&gt;(value: &amp;'a str) {}</code></td></tr>
+<tr><td>Reference</td><td><code>&amp;T</code>, <code>&amp;mut T</code></td></tr>
+<tr><td>Raw pointer</td><td><code>*const T</code>, <code>*mut T</code></td></tr>
+<tr><td>Closure</td><td><code>\|x\| x + 1</code></td></tr>
+<tr><td>Module / import</td><td><code>mod name {}</code> / <code>use path::item;</code></td></tr>
+<tr><td>Macro</td><td><code>macro_name!()</code></td></tr>
+<tr><td>Conditional compilation</td><td><code>#[cfg(...)]</code></td></tr>
+<tr><td>Async function</td><td><code>async fn name() {}</code></td></tr>
+<tr><td>Error propagation</td><td><code>expression?</code></td></tr></table>
+</section>
+
+<section id="comparison">
+<h2>14. So sánh Rust với C#, C++ và Java</h2>
+<table><tr><th>Concept</th><th>C#</th><th>Rust</th></tr>
+<tr><td>Variable</td><td><code>int x = 10;</code></td><td><code>let x = 10;</code></td></tr>
+<tr><td>Mutability</td><td>Local variable mặc định mutable.</td><td>Binding mặc định immutable.</td></tr>
+<tr><td>String</td><td><code>string</code></td><td><code>String</code>, <code>&amp;str</code></td></tr>
+<tr><td>Dynamic array</td><td><code>List&lt;T&gt;</code></td><td><code>Vec&lt;T&gt;</code></td></tr>
+<tr><td>Fixed array</td><td><code>T[]</code></td><td><code>[T; N]</code></td></tr>
+<tr><td>Dictionary</td><td><code>Dictionary&lt;K,V&gt;</code></td><td><code>HashMap&lt;K,V&gt;</code></td></tr>
+<tr><td>Nullable</td><td><code>null</code>, <code>Nullable&lt;T&gt;</code></td><td><code>Option&lt;T&gt;</code></td></tr>
+<tr><td>Error handling</td><td>Exceptions</td><td><code>Result&lt;T,E&gt;</code>, <code>panic!</code></td></tr>
+<tr><td>Interface</td><td><code>interface</code></td><td><code>trait</code></td></tr>
+<tr><td>Inheritance</td><td>Class inheritance</td><td>Không có class inheritance; dùng composition và traits.</td></tr>
+<tr><td>Memory management</td><td>Garbage Collector</td><td>Ownership, borrowing, RAII.</td></tr>
+<tr><td>Async</td><td><code>Task</code>, async/await</td><td><code>Future</code>, async/await.</td></tr>
+<tr><td>Shared ownership</td><td>Object references và synchronization.</td><td><code>Rc&lt;T&gt;</code>, <code>Arc&lt;T&gt;</code>.</td></tr>
+<tr><td>Polymorphism</td><td>Virtual methods / interfaces</td><td>Generics hoặc <code>dyn Trait</code>.</td></tr></table>
+<h3>14.1. Không có class inheritance</h3>
+<pre><code>trait Entity {
+    fn update(&amp;self);
+}
+
+struct Player {
+    id: u32,
+}
+
+impl Entity for Player {
+    fn update(&amp;self) {
+        println!("Update player");
+    }
+}</code></pre>
+<h3>14.2. Không có null</h3>
+<pre><code>let player: Option&lt;Player&gt; = None;</code></pre>
+<h3>14.3. Không có Garbage Collector</h3>
+<p>Vòng đời dữ liệu được quản lý bằng ownership, borrowing và RAII. Compiler kiểm tra các quy tắc memory safety trong quá trình biên dịch.</p>
+<h3>14.4. Không có exception handling truyền thống</h3>
+<p>Lỗi có thể dự kiến được biểu diễn bằng <code>Result&lt;T,E&gt;</code>; giá trị có thể vắng mặt được biểu diễn bằng <code>Option&lt;T&gt;</code>.</p>
+</section>
+
+<section id="references">
+<h2>15. Tài liệu chính thức</h2>
+<div class="grid">
+<div class="tile"><b>The Rust Programming Language</b><span class="badge">Nên đọc đầu tiên</span><p class="muted">Sách hướng dẫn từ cơ bản đến nâng cao.</p><a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">doc.rust-lang.org/book/ ↗</a></div>
+<div class="tile"><b>The Rust Reference</b><span class="badge">Technical reference</span><p class="muted">Syntax, expressions, types, patterns, traits và semantics.</p><a href="https://doc.rust-lang.org/reference/" target="_blank" rel="noopener">doc.rust-lang.org/reference/ ↗</a></div>
+<div class="tile"><b>Rust Standard Library</b><p class="muted">Types, methods, collections, memory và concurrency APIs.</p><a href="https://doc.rust-lang.org/std/" target="_blank" rel="noopener">doc.rust-lang.org/std/ ↗</a></div>
+<div class="tile"><b>Rust by Example</b><p class="muted">Học thông qua code examples và bài thực hành.</p><a href="https://doc.rust-lang.org/rust-by-example/" target="_blank" rel="noopener">Rust by Example ↗</a></div>
+<div class="tile"><b>The Cargo Book</b><p class="muted">Package management, dependencies, build, test và workspace.</p><a href="https://doc.rust-lang.org/cargo/" target="_blank" rel="noopener">The Cargo Book ↗</a></div>
+</div>
+</section>
+
+<section id="roadmap">
+<h2>16. Lộ trình học Rust theo thứ tự ưu tiên</h2>
+<p>Đối với mục tiêu xây dựng networking framework cho Unity, nên học theo thứ tự sau thay vì học mọi chủ đề với mức độ ưu tiên ngang nhau.</p>
+<ol>
+<li><b>Foundation – Ngôn ngữ cơ bản:</b> Variables, Data Types, Operators, Functions, Control Flow, Structs, Enums.</li>
+<li><b>Memory Management:</b> Ownership, Move, Copy, Borrowing, Lifetimes, Smart Pointers. <span class="badge">Ưu tiên cao nhất</span></li>
+<li><b>Type System:</b> Generics, Traits, Trait Bounds, Associated Types, Pattern Matching.</li>
+<li><b>Data Structures và Algorithms:</b> Vec, HashMap, VecDeque, HashSet, BinaryHeap, Iterators, Slices.</li>
+<li><b>Concurrency:</b> Thread, Arc, Mutex, RwLock, Atomic Operations, Channels, Send, Sync.</li>
+<li><b>Low-level Programming:</b> Pointers, Unsafe Rust, Memory Layout, <code>repr(C)</code>, FFI, Serialization.</li>
+<li><b>Asynchronous Networking:</b> Future, async/await, Tokio, TCP/UDP, Socket, Protocol Design.</li>
+</ol>
+<div class="callout"><b>Định hướng networking framework realtime multiplayer</b><br>
+Ngoài cú pháp Rust, cần nghiên cứu memory allocation, cache locality, lock contention, atomic operations, serialization, packet buffers, scheduling và deterministic simulation. Đây là các yếu tố quyết định chất lượng framework, không chỉ là khả năng sử dụng ngôn ngữ.</div>
+<p class="muted">Tài liệu này tổng hợp các nhóm kiến thức cốt lõi, không thay thế toàn bộ Rust Reference. Khi cần xác định chính xác grammar hoặc semantics, hãy ưu tiên Rust Reference và tài liệu của phiên bản compiler đang sử dụng.</p>
+</section>
+</article>
+</main>
+<footer>
+  <p>Rust Language Notes · Tài liệu HTML tĩnh, không cần JavaScript hoặc kết nối mạng để đọc nội dung. Các liên kết tài liệu chính thức cần Internet khi mở.</p>
+</footer>
+</body>
+</html>
